@@ -6,7 +6,7 @@ class Estudiantes:
     def ingresar_estudiante(cedula, nombre, apellido, calificacion):
         try:
             cone = MySQL.conexiondb()
-            cursor = cone.cursor()
+            cursor = cone.cursor(dictionary=True)
 
             sql = "INSERT INTO estudiantes (cedula, nombre, apellido, calificacion) VALUES (%s, %s, %s, %s)"
             valores = (cedula, nombre, apellido, calificacion)
@@ -60,14 +60,74 @@ class Estudiantes:
                 cone.close()
 
 
+class Aprovechamiento:
 
+    @staticmethod
+    def calcular_aprovechamiento(calificacion):
 
+        if not calificacion:
+            return {"error": "No hay calificación"}
+
+        promedio = sum(calificacion) / len(calificacion)
+
+        if promedio >= 90:
+            nivel = "Excelente"
+        elif promedio >= 80:
+            nivel = "Bueno"
+        elif promedio >= 70:
+            nivel = "Regular"
+        else:
+            nivel = "Deficiente"
+
+        return {
+            "promedio": promedio,
+            "aprovechamiento": nivel
+        }
     
+# Calcular aprobado o reprobado con el nombre de la clase aprobado_reprobado y el método calcular_aprobado_reprobado, que reciba una lista de calificaciones y devuelva una lista con "Aprobado" o "Reprobado" según corresponda.
 
+class aprobado_reprobado:
+    @staticmethod
+    def calcular_aprobado_reprobado(calificacion):
+        if not calificacion:
+            return {"error": "No hay calificación"}
 
-#estudiantes.ingresar_estudiante("987654321", "Carlos", "Perez", 90)
-#estudiantes.ingresar_estudiante("456789123", "Ana", "Lopez", 95)
-#estudiantes.ingresar_estudiante("789123456", "Maria", "Garcia", 80)
-#estudiantes.ingresar_estudiante("321654987", "Luis", "Martinez", 88)
+        resultado = []
+        for cal in calificacion:
+            if cal >= 70:
+                resultado.append(f"el estudiante con calificación {cal} está aprobado")
+            else:
+                resultado.append(f"el estudiante con calificación {cal} está reprobado")
 
-print(Estudiantes.obtener_estudiantes())
+        return resultado    
+
+class nombre_aprobados:
+    @staticmethod
+    def calcular_nombre_aprobados(estudiantes):
+        if not estudiantes:
+            return {"error": "No hay estudiantes"}
+
+        aprobados = []
+        for estudiante in estudiantes:
+            cal = int(estudiante["calificacion"])
+
+            if cal >= 70:
+                aprobados.append(f"El estudiante {estudiante['nombre']} {estudiante['apellido']} está aprobado")
+            else:
+                aprobados.append(f"El estudiante {estudiante['nombre']} {estudiante['apellido']} está reprobado")
+
+        return aprobados
+
+estudiantes = Estudiantes.obtener_estudiantes()
+
+notas = []
+for e in estudiantes: 
+    notas.append(int(e["calificacion"]))
+
+resultado = Aprovechamiento.calcular_aprovechamiento(notas)
+resultado2 = aprobado_reprobado.calcular_aprobado_reprobado(notas)
+resultado3 = nombre_aprobados.calcular_nombre_aprobados(estudiantes)
+
+print(resultado)
+print(resultado2)
+print(resultado3)
